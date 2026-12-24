@@ -1,0 +1,17 @@
+{
+  "name": "Recorrido CSH · First Cash",
+  "short_name": "Recorrido CSH",
+  "description": "Recorrido trimestral de verificación de la Comisión de Seguridad e Higiene.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f4f1",
+  "theme_color": "#ffc400",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
