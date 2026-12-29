@@ -162,6 +162,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
 .intro button[hidden]{display:none}
 .intro button{min-height:44px;padding:0 20px;border:0;background:none;color:#4a4a55;font-weight:600;font-size:16px;text-decoration:underline}
 @media(max-height:480px){.intro div{padding-bottom:4px}}
+.menu{display:grid;gap:14px;padding-top:6px}.menu h2{font-size:clamp(32px,9vw,46px)}.menu>p{margin:0;color:var(--mute)}
+.mb{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;text-align:left;width:100%;min-height:118px;padding:18px;border-radius:18px;border:2px solid var(--ink);background:var(--card);color:var(--ink);transition:transform .12s}
+.mb:active{transform:scale(.97)}.mb svg{width:64px;height:64px}.mb b{display:block;font:700 28px/1.05 "Barlow Condensed",sans-serif}.mb span span{display:block;margin-top:4px;font-size:16px;line-height:1.35}
+.mb.ini{background:#ffc400;border-color:#ffc400;color:#121416}.ay{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:0;background:none;font-weight:700;font-size:17px;color:var(--ink)}
+.ay i,.qm{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2.5px solid currentColor;font:700 20px/1 "Barlow Condensed",sans-serif;background:none;color:inherit;flex:none;padding:0}
+.top .qm{width:44px;height:44px;border-color:#121416;color:#121416}.ct{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}.ct b{display:block}.ct a{color:var(--blue);font-weight:600;overflow-wrap:anywhere;display:inline-block;padding:6px 0}
+#guia{position:fixed;inset:0;z-index:80;background:#fff}#guia iframe{border:0;width:100%;height:100%;display:block}
+@media(prefers-reduced-motion:reduce){.mb{transition:none}}
 .wvbox{border:2px solid var(--no);background:var(--nobg)}
 </style>
 </head>
@@ -3069,7 +3077,7 @@ const DB={
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ======== ESTADO DE LA APP ======== */
-let posFoto=null,rec=null,vista='home',tab='datos',filtro='todos',ultimo=null,fotoN=null,saveT=null,estadoGuardado='';
+let posFoto=null,rec=null,vista='menu',tab='datos',filtro='todos',ultimo=null,fotoN=null,saveT=null,estadoGuardado='';
 const keyDe=r=>(r.rol==='coord'?'rev-':'rec-')+r.id;
 async function guardar(silencio){
   if(!rec)return;clearTimeout(saveT);rec.actualizado=new Date().toISOString();
@@ -3134,8 +3142,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden)c
 /* ======== RENDER ======== */
 function render(){
   const top=$('#top'),tabs=$('#tabs');
-  if(vista==='home'){
+  if(vista==='menu'){
     top.innerHTML=`<div class="top-r"><h1>Recorrido CSH<small>Comisión de Seguridad e Higiene</small></h1>${LOGO}</div><div class="prog"><i style="width:0"></i></div>`;
+    tabs.hidden=true;renderMenu();return;
+  }
+  if(vista==='home'){
+    top.innerHTML=`<div class="top-r"><button class="ib" data-act="menu">Menú</button><h1>Recorrido CSH<small>Comisión de Seguridad e Higiene</small></h1>${LOGO}</div><div class="prog"><i style="width:0"></i></div>`;
     tabs.hidden=true;renderHome();return;
   }
   const s=stats(rec),d=rec.datos;
@@ -3147,6 +3159,41 @@ function render(){
 }
 function actualizarBarra(){const s=stats(rec);const b=$('#pbar');if(b)b.style.width=Math.round((34-s.pend)*100/34)+'%';const t=$('#tb-recorrido');if(t)t.textContent=`${34-s.pend}/34`;const h=$('#tb-acta');if(h)h.textContent=hallazgosDe(rec).length+' hallazgos';const a=$('#fc-pend'),c=$('#fc-nc');if(a)a.textContent=`Pendientes (${s.pend})`;if(c)c.textContent=`No conformes (${s.n})`}
 
+/* ======== MENÚ DE ENTRADA: guía, iniciar y ayuda ======== */
+function renderMenu(){
+  $('#app').innerHTML=`${avisoChrome()}<div class="menu"><h2>¿Qué quieres hacer?</h2>
+  <button class="mb" data-act="guia"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true"><path d="M32 16c-6-5-14-6-24-6v38c10 0 18 1 24 6 6-5 14-6 24-6V10c-10 0-18 1-24 6z"/><path d="M32 16v38"/></svg><span><b>Ver la guía</b><span>Aprende a usar la app paso a paso, practicando.</span></span></button>
+  <button class="mb ini" data-act="iniciar"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M42 12h8v44H14V12h8"/><path d="M22 8h20v10H22z"/><path d="m22 37 8 8 13-16"/></svg><span><b>Iniciar recorrido</b><span>Haz uno nuevo o continúa el que dejaste pendiente.</span></span></button>
+  <button class="ay" data-act="ayuda"><i aria-hidden="true">?</i>Ayuda y contacto</button>
+  ${enApp?'':`<section class="sec inst"><h2>Ponla en tu pantalla de inicio</h2><p class="h" style="margin:0">Queda con su ícono, abre sin buscar el enlace y funciona sin señal.</p><button class="btn w" data-act="instalar">Instalar</button></section>`}</div>`;
+}
+/* Cada botón del menú tiene su propio sonido */
+function sonidoMenu(k){try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  const N={guia:['sine',[[523,0,.2,.2],[659,.1,.2,.2],[784,.2,.36,.2]]],iniciar:['triangle',[[392,0,.12,.3],[587,.09,.12,.3],[784,.18,.12,.3],[1047,.27,.4,.26]]],ayuda:['sine',[[988,0,.16,.2],[740,.14,.34,.2]]]}[k];
+  const toca=()=>{const t0=actx.currentTime+.01;N[1].forEach(([f,d,u,v])=>{const o=actx.createOscillator(),g=actx.createGain(),t=t0+d;o.type=N[0];o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+u);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+u+.02)})};
+  if(actx.state==='running')toca();else actx.resume().then(toca,()=>{});
+}catch(e){}}
+/* La guía vive en guia.html y se guarda en el celular, así que también abre sin señal */
+let guiaAb=false;
+async function abrirGuia(){if(guiaAb)return;guiaAb=true;toast('Abriendo la guía…');
+  try{const r=await fetch('guia.html');if(!r.ok)throw 0;const f=[...document.querySelectorAll('style')].map(s=>s.textContent).filter(t=>t.includes('@font-face')).map(t=>(t.match(/@font-face\s*\{[^}]*\}/g)||[]).join('')).join(''),t=await r.text();
+    const d=document.createElement('div');d.id='guia';const m=document.createElement('iframe');m.title='Guía para gerentes';m.srcdoc=t.replace('<!--FUENTES-->',()=>'<style>'+f+'</style>');d.appendChild(m);document.body.appendChild(d);
+    document.body.style.overflow='hidden';history.pushState({guia:1},'');m.onload=()=>m.contentWindow.focus();$('#toast').classList.remove('on');
+  }catch(e){guiaAb=false;toast('No se pudo abrir la guía. Conéctate a internet e intenta de nuevo.')}}
+function cerrarGuia(){const d=$('#guia');if(d)d.remove();guiaAb=false;document.body.style.overflow=''}
+addEventListener('popstate',()=>{if(guiaAb)cerrarGuia()});
+addEventListener('message',e=>{const m=$('#guia iframe');if(!m||e.source!==m.contentWindow||!e.data||!e.data.guia)return;
+  cerrarGuia();if(history.state&&history.state.guia)history.back();if(e.data.guia==='iniciar'){sonidoMenu('iniciar');vista='home';render();scrollTo(0,0)}});
+const SOP=[['Dulce Ibarra Garcia','ZHVsY2UuZ2FyY2lhQGZpcnN0Y2FzaC5jb20='],['Francisco Nila','ZnJhbmNpc2NvLm5pbGFAZmlyc3RjYXNoLmNvbQ==']].map(([n,c])=>[n,atob(c)]);
+function ayuda(){const p=LS.get('csh-perfil')||{},t=p.sucursal||(rec&&rec.datos.sucursal)||'',L=c=>`mailto:${c}?subject=${encodeURIComponent('Soporte Recorrido CSH'+(t?' - Tienda '+t:''))}&body=${encodeURIComponent(`Tienda: ${t}\nNombre: ${p.gerente||''}\nCelular (marca y modelo): \n\nDescribe tu solicitud: qué intentabas hacer y qué pasó.\n\n\nAdjunta capturas de pantalla, de preferencia.\n`)}`;
+  dialogo(`<h3>Ayuda y contacto</h3><p style="margin:0">Envía un correo con la <b>descripción de tu solicitud de soporte</b>. De preferencia, adjunta <b>capturas de pantalla</b>.</p>
+   ${SOP.map(([n,c])=>`<div class="ct"><b>${n}</b><a href="${esc(L(c))}">${c}</a></div>`).join('')}
+   <a class="btn w" href="${esc(L(SOP.map(x=>x[1]).join(',')))}">Escribir correo a los dos</a>
+   <button class="btn sec2 w" data-act="copiacor">Copiar correos</button>
+   <p class="note" style="margin:0"><b>Captura de pantalla.</b> Android: botón de encendido y bajar volumen a la vez. iPhone: botón lateral y subir volumen.</p>
+   <button class="btn sec2 w" data-act="cerrar">Cerrar</button>`)}
 async function renderHome(){
   const all=(await DB.all()).map(x=>{try{return {key:x.key,r:normalizar(x.val)}}catch(e){return null}}).filter(Boolean)
     .sort((a,b)=>(b.r.actualizado||b.r.creado).localeCompare(a.r.actualizado||a.r.creado));
@@ -3162,8 +3209,8 @@ async function renderHome(){
     ${mios.length?mios.map(x=>item(x,false)).join(''):'<p class="note">Aún no hay recorridos en este celular.</p>'}
 
   </section>
-  ${enApp?'':`<section class="sec inst"><h2>Ponla en tu pantalla de inicio</h2><p class="h" style="margin:0">Queda con su ícono, abre sin buscar el enlace y funciona sin señal.</p><button class="btn w" data-act="instalar">Instalar</button></section>`}
   ${conCat()?'':'<button class="btn sec2 w" style="margin-bottom:14px" data-act="clave">Escribir clave de domicilios</button>'}
+  <button class="ay" style="width:100%;margin-bottom:12px" data-act="ayuda"><i aria-hidden="true">?</i>Ayuda y contacto</button>
   <p class="note">La herramienta digital agiliza el recorrido y deja evidencia; no sustituye los formatos físicos firmados, que se entregan al coordinador posteriormente.</p>`;
 }
 
@@ -3349,6 +3396,11 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,n=+b.dataset.n;
   switch(a){
   case 'cerrar':cerrar();break;
+  case 'guia':sonidoMenu('guia');abrirGuia();break;
+  case 'iniciar':sonidoMenu('iniciar');vista='home';render();scrollTo(0,0);break;
+  case 'ayuda':sonidoMenu('ayuda');ayuda();break;
+  case 'menu':vista='menu';render();scrollTo(0,0);break;
+  case 'copiacor':try{await navigator.clipboard.writeText(SOP.map(x=>x[1]).join(', '));toast('Correos copiados')}catch(x){toast('Mantén presionado el correo para copiarlo')}break;
   case 'instalar':cerrar();if(pInst){const p=pInst;pInst=null;p.prompt();try{await p.userChoice}catch(x){}}else guiaInst();break;
   case 'clave':pideClave();break;
   case 'claveok':{const i=$('#cl');b.disabled=true;b.textContent='Revisando…';if(await abrirCat(i.value)){cerrar();toast('Domicilios activados');if(vista==='home')render()}else{b.disabled=false;b.textContent='Activar';$('#cle').textContent='La clave no coincide. Revísala en el mensaje de tu coordinador.';i.focus()}break}
@@ -3556,7 +3608,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 render();
 (async()=>{const h=(location.hash.match(/^#clave=(.+)$/)||[])[1],g=LS.get('csh-clave');if(h)history.replaceState(null,'',location.pathname);
-  const ok=(h&&await abrirCat(decodeURIComponent(h)))||(g&&await abrirCat(g));if(ok){if(vista==='home')render()}else{await window.introLista;if(!enWebView&&$('#dlg').hidden&&vista==='home')pideClave()}})();
+  const ok=(h&&await abrirCat(decodeURIComponent(h)))||(g&&await abrirCat(g));if(ok){if(vista==='home')render()}else{await window.introLista;if(!enWebView&&$('#dlg').hidden&&!guiaAb&&(vista==='home'||vista==='menu'))pideClave()}})();
 }
 </script>
 </body>
